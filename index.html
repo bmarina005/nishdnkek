@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas ♥</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Nunito', sans-serif;
+      background-color: #f6e1e6;
+      touch-action: none;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      overflow: hidden;
+      background-image: url('bg.jpg');
+      background-size: cover;
+      background-position: center;
+      perspective: 1400px;
+    }
+
+    /* PULSING HEARTS */
+    .heart {
+      position: absolute;
+      pointer-events: none;
+      z-index: 4;
+      animation: heartbeat 2.2s ease-in-out infinite;
+    }
+    .heart-1 { width: 78px; top: 16%; left: 13%; --r: -10deg; animation-delay: 0s; }
+    .heart-2 { width: 88px; top: 5%; right: 8%; --r: 12deg; animation-delay: 0.6s; }
+    .heart-3 { width: 82px; bottom: 7%; right: 20%; --r: -6deg; animation-delay: 1.2s; }
+ 
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1) rotate(var(--r, 0deg)); }
+      14%      { transform: scale(1.13) rotate(var(--r, 0deg)); }
+      28%      { transform: scale(1.02) rotate(var(--r, 0deg)); }
+      42%      { transform: scale(1.1) rotate(var(--r, 0deg)); }
+      60%      { transform: scale(1) rotate(var(--r, 0deg)); }
+    }
+
+    /* CURVED TEXT ON MAIN SCREEN */
+    .header-text {
+      position: absolute;
+      top: 25%;
+      left: 50%;
+      width: 96%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 6;
+      pointer-events: none;
+      transition: transform 0.6s cubic-bezier(.22, 1, .36, 1), opacity 0.45s ease;
+    }
+    .header-text.lifted {
+      transform: translate(-50%, -46px);
+      opacity: 0.25;
+    }
+    .header-text.hidden {
+      opacity: 0;
+    }
+
+    .arc-svg {
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      display: block;
+    }
+    .arc-title {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 55px;
+      fill: #ff6ea8;
+      filter: drop-shadow(2.5px 3px 0px #ffd84d);
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      margin-top: 5px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: clamp(1.2rem, 5.2vw, 1.5rem);
+      color: #ffd84d;
+      -webkit-text-stroke: 0.8px #d9a300;
+      text-shadow: 1px 1.5px 0 rgba(0, 0, 0, 0.2);
+      transition: opacity 0.35s ease;
+    }
+    .subtitle.hidden { opacity: 0; }
+
+    /* ENVELOPE WRAPPER */
+    .envelope-wrap {
+      position: absolute;
+      left: 50%;
+      top: 63%;
+      width: 84%;
+      aspect-ratio: 3 / 2;
+      transform: translate(-50%, -50%);
+      transform-style: preserve-3d;
+      z-index: 10;
+      cursor: pointer;
+      transition: transform 0.85s cubic-bezier(.22, 1, .36, 1), opacity 0.85s ease;
+    }
+
+    .envelope-wrap.receded {
+      transform: translate(-50%, 72%) perspective(900px) rotateX(68deg) scale(0.55);
+      opacity: 0.32;
+      pointer-events: none;
+    }
+
+    .env-layer {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+    }
+    .env-back  { z-index: 1; }
+    .env-front { z-index: 3; }
+
+    /* FLUSH FLAP: folds smoothly without detaching into a floating triangle */
+    .env-flap {
+      position: absolute;
+      left: -9%;
+      top: -27%;
+      width: 118%;
+      height: auto;
+      z-index: 4;
+      transform-origin: 50% 4.5%;
+      transform: rotateX(0deg);
+      transition: transform 0.65s cubic-bezier(.22, 1, .36, 1), opacity 0.4s ease;
+      pointer-events: none;
+    }
+    .envelope-wrap.open .env-flap {
+      transform: translateY(28%) rotateX(180deg);
+      z-index: 0;
+      opacity: 100;
+    }
+
+    /* DEDICATED STAGE FOR CENTERED READING */
+    .card-stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* FOLDED CARD */
+    .card-holder {
+      position: absolute;
+      left: 50%;
+      bottom: 8%;
+      width: 82%;
+      aspect-ratio: 4 / 3;
+      transform: translate(-50%, 0);
+      z-index: 2;
+      transition: transform 0.55s cubic-bezier(.22, 1, .36, 1);
+      cursor: grab;
+      touch-action: none;
+    }
+    .card-holder.dragging {
+      transition: none;
+      cursor: grabbing;
+    }
+    .card-holder.floating {
+      z-index: 12;
+      transform: translate(-50%, -115%);
+      cursor: pointer;
+    }
+    .card-holder.centered {
+      position: relative;
+      left: auto;
+      bottom: auto;
+      width: min(88vw, 400px);
+      transform: none;
+      pointer-events: auto;
+      cursor: grab;
+    }
+
+    .book {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      perspective: 1600px;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(.22, 1, .36, 1), opacity 0.35s ease;
+      border-radius: 6px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      background: #fff;
+      overflow: hidden;
+      will-change: transform;
+    }
+    .page.dragging-page {
+      transition: none;
+    }
+    .page img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .page.flipped {
+      transform: rotateX(175deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .hint {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.9);
+      color: #a63a64;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      z-index: 40;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      white-space: nowrap;
+      transition: opacity 0.3s ease;
+    }
+    .hint.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .replay-btn {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ff6ea8;
+      color: #fff;
+      border: 2px solid #ffd84d;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      cursor: pointer;
+      z-index: 45;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      display: none;
+    }
+    .replay-btn.visible { display: block; }
+  </style>
+</head>
+<body>
+
+  <div class="stage">
+    <img src="hearts.png" class="heart heart-1" alt="" />
+    <img src="hearts.png" class="heart heart-2" alt="" />
+    <img src="hearts.png" class="heart heart-3" alt="" />
+
+   <div class="header-text" id="headerText">
+      <svg class="arc-svg" viewBox="0 0 500 130">
+        <defs>
+          <path id="curveUp" d="M 35,88 Q 250,18 465,88" />
+        </defs>
+        <text class="arc-title">
+          <textPath href="#curveUp" startOffset="50%" text-anchor="middle">
+            Merry Christmas
+          </textPath>
+        </text>
+      </svg>
+      <div class="subtitle" id="subtitle">Tap to see what's inside!</div>
+    </div>
+
+    <div class="envelope-wrap" id="envelope">
+      <img src="env-back.png" class="env-layer env-back" alt="" />
+
+      <div class="card-holder" id="cardHolder">
+        <div class="book" id="book"></div>
+      </div>
+
+      <img src="env-front.png" class="env-layer env-front" id="envFront" alt="" />
+      <img src="env-flap.png" class="env-flap" alt="" />
+    </div>
+  </div>
+
+  <div class="card-stage" id="cardStage"></div>
+
+  <div class="hint hidden" id="hint">Slide the card up ↑</div>
+  <button class="replay-btn" id="replayBtn">Put Back & Replay ♥</button>
+
+  <script>
+  const PAGES = [
+      'cover.jpg',
+      'universe1.jpg',
+      'universe2.jpg',
+      'universe3.jpg',
+      'universe4.jpg',
+      'universe5.jpg',
+      'universe6.jpg',
+      'universe7.jpg',
+      'universe8.jpg',
+      'universe9.jpg',
+      'universe10.jpg',
+      'universe11.jpg',
+      'universe12.jpg',
+      'universe13.jpg',
+      'universe14.jpg',
+      'universe15.jpg',
+      'universe16.jpg',
+      'universe17.jpg',
+      'universe18.jpg'
+    ];
+
+    const envelope   = document.getElementById('envelope');
+    const envFront   = document.getElementById('envFront');
+    const cardHolder = document.getElementById('cardHolder');
+    const cardStage  = document.getElementById('cardStage');
+    const book       = document.getElementById('book');
+    const headerText = document.getElementById('headerText');
+    const subtitle   = document.getElementById('subtitle');
+    const hint       = document.getElementById('hint');
+    const replayBtn  = document.getElementById('replayBtn');
+
+    let state = 'closed';
+    let currentPage = 0;
+    const pageEls = [];
+
+    function buildBook() {
+      book.innerHTML = '';
+      pageEls.length = 0;
+      PAGES.forEach((src, i) => {
+        const page = document.createElement('div');
+        page.className = 'page';
+        page.style.zIndex = PAGES.length - i;
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = '';
+        page.appendChild(img);
+        book.appendChild(page);
+        pageEls.push(page);
+      });
+    }
+    buildBook();
+
+    envelope.addEventListener('click', () => {
+      if (state !== 'closed') return;
+      state = 'open';
+      envelope.classList.add('open');
+      headerText.classList.add('lifted');
+      subtitle.classList.add('hidden');
+      setTimeout(() => {
+        hint.textContent = 'Slide the card up ↑';
+        hint.classList.remove('hidden');
+      }, 450);
+    });
+
+    let startY = 0;
+    let draggingCard = false;
+    let draggingPage = false;
+
+    function getClientY(e) {
+      return e.touches ? e.touches[0].clientY : e.clientY;
+    }
+
+    function onDragStart(e) {
+      startY = getClientY(e);
+      if (state === 'open') {
+        draggingCard = true;
+        cardHolder.classList.add('dragging');
+      } else if (state === 'reading' && currentPage < pageEls.length - 1) {
+        draggingPage = true;
+        pageEls[currentPage].classList.add('dragging-page');
+      }
+    }
+
+    function onDragMove(e) {
+      const deltaY = getClientY(e) - startY;
+
+      if (draggingCard && state === 'open') {
+        if (deltaY < 0) {
+          const clamped = Math.max(deltaY, -260);
+          cardHolder.style.transform = `translate(-50%, ${clamped}px)`;
+        }
+      } else if (draggingPage && state === 'reading') {
+        const activePage = pageEls[currentPage];
+        if (!activePage) return;
+        const pullUp = Math.max(0, -deltaY);
+        const angle = Math.min(165, pullUp * 0.95);
+        activePage.style.transform = `rotateX(${angle}deg)`;
+        activePage.style.opacity = String(Math.max(0.15, 1 - angle / 210));
+      }
+    }
+
+    function onDragEnd(e) {
+      const endY = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
+      const deltaY = endY - startY;
+
+      if (draggingCard && state === 'open') {
+        draggingCard = false;
+        cardHolder.classList.remove('dragging');
+        if (-deltaY > 70) {
+          state = 'floating';
+          cardHolder.style.transform = '';
+          cardHolder.classList.add('floating');
+          hint.textContent = 'Tap the card to open it';
+        } else {
+          cardHolder.style.transform = '';
+        }
+      } else if (draggingPage && state === 'reading') {
+        draggingPage = false;
+        const activePage = pageEls[currentPage];
+        if (!activePage) return;
+        activePage.classList.remove('dragging-page');
+        activePage.style.transform = '';
+        activePage.style.opacity = '';
+
+        if (-deltaY > 65) {
+          nextPage();
+        } else if (deltaY > 65) {
+          prevPage();
+        }
+      }
+    }
+
+    cardHolder.addEventListener('pointerdown', onDragStart);
+    window.addEventListener('pointermove', onDragMove);
+    window.addEventListener('pointerup', onDragEnd);
+
+    cardHolder.addEventListener('touchstart', onDragStart, { passive: true });
+    window.addEventListener('touchmove', onDragMove, { passive: true });
+    window.addEventListener('touchend', onDragEnd);
+
+    cardHolder.addEventListener('click', () => {
+      if (state !== 'floating') return;
+      state = 'reading';
+      envelope.classList.add('receded');
+      headerText.classList.add('hidden');
+      cardHolder.classList.remove('floating');
+      cardHolder.classList.add('centered');
+      cardStage.appendChild(cardHolder);
+      hint.textContent = 'Swipe up to flip pages ↑';
+    });
+
+    function nextPage() {
+      if (currentPage < pageEls.length - 1) {
+        pageEls[currentPage].classList.add('flipped');
+        currentPage++;
+        if (currentPage === pageEls.length - 1) {
+          hint.classList.add('hidden');
+          replayBtn.classList.add('visible');
+        }
+      }
+    }
+
+    function prevPage() {
+      if (currentPage > 0) {
+        currentPage--;
+        pageEls[currentPage].classList.remove('flipped');
+        replayBtn.classList.remove('visible');
+        hint.textContent = 'Swipe up to flip pages ↑';
+        hint.classList.remove('hidden');
+      }
+    }
+
+    replayBtn.addEventListener('click', () => {
+      state = 'closed';
+      currentPage = 0;
+      pageEls.forEach(p => {
+        p.classList.remove('flipped', 'dragging-page');
+        p.style.transform = '';
+        p.style.opacity = '';
+      });
+      cardHolder.classList.remove('centered', 'floating');
+      cardHolder.style.transform = '';
+      envelope.insertBefore(cardHolder, envFront);
+      envelope.classList.remove('receded', 'open');
+      headerText.classList.remove('hidden', 'lifted');
+      subtitle.classList.remove('hidden');
+      replayBtn.classList.remove('visible');
+      hint.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
